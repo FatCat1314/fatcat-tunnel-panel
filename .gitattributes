@@ -1,0 +1,4 @@
+#!/bin/bash 强制 LF，防止 CRLF 破坏 Linux 安装脚本
+*.sh text eol=lf
+*.go text eol=lf
+*.html text eol=lf
