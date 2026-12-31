@@ -1,0 +1,8 @@
+module fatcat-tunnel-panel
+
+go 1.22
+
+require (
+	github.com/gorilla/websocket v1.5.3
+	modernc.org/sqlite v1.29.10
+)
