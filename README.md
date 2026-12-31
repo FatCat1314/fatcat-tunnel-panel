@@ -17,13 +17,13 @@
 ## 🚀 一键安装
 
 ```bash
-curl -sL https://raw.githubusercontent.com/<REPO_OWNER>/fatcat-tunnel-panel/main/install.sh | bash
+curl -sL https://raw.githubusercontent.com/FatCat1314/fatcat-tunnel-panel/main/install.sh | bash
 ```
 
 或下载后执行：
 
 ```bash
-wget https://github.com/<REPO_OWNER>/fatcat-tunnel-panel/releases/latest/download/install.sh
+wget https://github.com/FatCat1314/fatcat-tunnel-panel/releases/latest/download/install.sh
 bash install.sh
 ```
 

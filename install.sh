@@ -7,7 +7,7 @@
 # ============================================================
 set -e
 
-GITHUB_REPO="<REPO_OWNER>/fatcat-tunnel-panel"   # 发布仓库，安装时自动替换
+GITHUB_REPO="FatCat1314/fatcat-tunnel-panel"   # 发布仓库，安装时自动替换
 INSTALL_DIR="/opt/fatcat-panel"
 BIN="$INSTALL_DIR/fatcat-tunnel-panel"
 SERVICE="fatcat-panel"
