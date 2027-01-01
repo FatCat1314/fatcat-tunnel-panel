@@ -66,7 +66,7 @@ func (d *DB) migrate() error {
 			username TEXT NOT NULL UNIQUE,
 			pwd_hash TEXT NOT NULL,
 			role INTEGER NOT NULL DEFAULT 1,
-			exp_time INTEGER,
+			exp_time INTEGER NOT NULL DEFAULT 0,
 			flow_gb INTEGER DEFAULT 0,
 			in_flow INTEGER DEFAULT 0, out_flow INTEGER DEFAULT 0,
 			flow_reset_time INTEGER DEFAULT 0,
@@ -81,7 +81,7 @@ func (d *DB) migrate() error {
 			num INTEGER DEFAULT 0,
 			flow_gb INTEGER DEFAULT 0,
 			in_flow INTEGER DEFAULT 0, out_flow INTEGER DEFAULT 0,
-			exp_time INTEGER,
+			exp_time INTEGER NOT NULL DEFAULT 0,
 			status INTEGER DEFAULT 1,
 			UNIQUE(user_id, tunnel_id)
 		)`,
@@ -312,7 +312,7 @@ func (d *DB) GetForward(id int64) (*Forward, error) {
 }
 
 func (d *DB) ListUsers() ([]User, error) {
-	rows, err := d.Query(`SELECT id,username,role,exp_time,flow_gb,in_flow,out_flow,flow_reset_time,num,status,created_at FROM user ORDER BY id`)
+	rows, err := d.Query(`SELECT id,username,role,COALESCE(exp_time,0),flow_gb,in_flow,out_flow,flow_reset_time,num,status,created_at FROM user ORDER BY id`)
 	if err != nil {
 		return nil, err
 	}
@@ -329,7 +329,7 @@ func (d *DB) ListUsers() ([]User, error) {
 
 func (d *DB) GetUser(id int64) (*User, error) {
 	u := &User{}
-	err := d.QueryRow(`SELECT id,username,pwd_hash,role,exp_time,flow_gb,in_flow,out_flow,flow_reset_time,num,status,created_at FROM user WHERE id=?`, id).
+	err := d.QueryRow(`SELECT id,username,pwd_hash,role,COALESCE(exp_time,0),flow_gb,in_flow,out_flow,flow_reset_time,num,status,created_at FROM user WHERE id=?`, id).
 		Scan(&u.ID, &u.Username, &u.PwdHash, &u.Role, &u.ExpTime, &u.FlowGB, &u.InFlow, &u.OutFlow, &u.FlowResetTime, &u.Num, &u.Status, &u.CreatedAt)
 	if err != nil {
 		return nil, err
@@ -339,7 +339,7 @@ func (d *DB) GetUser(id int64) (*User, error) {
 
 func (d *DB) GetUserByName(username string) (*User, error) {
 	u := &User{}
-	err := d.QueryRow(`SELECT id,username,pwd_hash,role,exp_time,flow_gb,in_flow,out_flow,flow_reset_time,num,status,created_at FROM user WHERE username=?`, username).
+	err := d.QueryRow(`SELECT id,username,pwd_hash,role,COALESCE(exp_time,0),flow_gb,in_flow,out_flow,flow_reset_time,num,status,created_at FROM user WHERE username=?`, username).
 		Scan(&u.ID, &u.Username, &u.PwdHash, &u.Role, &u.ExpTime, &u.FlowGB, &u.InFlow, &u.OutFlow, &u.FlowResetTime, &u.Num, &u.Status, &u.CreatedAt)
 	if err != nil {
 		return nil, err
@@ -348,7 +348,7 @@ func (d *DB) GetUserByName(username string) (*User, error) {
 }
 
 func (d *DB) ListUserTunnels(userID int64) ([]UserTunnel, error) {
-	q := `SELECT ut.id,ut.user_id,ut.tunnel_id,ut.num,ut.flow_gb,ut.in_flow,ut.out_flow,ut.exp_time,ut.status,COALESCE(t.name,'')
+	q := `SELECT ut.id,ut.user_id,ut.tunnel_id,ut.num,ut.flow_gb,ut.in_flow,ut.out_flow,COALESCE(ut.exp_time,0),ut.status,COALESCE(t.name,'')
 		FROM user_tunnel ut LEFT JOIN tunnel t ON ut.tunnel_id=t.id`
 	args := []any{}
 	if userID > 0 {
@@ -373,7 +373,7 @@ func (d *DB) ListUserTunnels(userID int64) ([]UserTunnel, error) {
 
 func (d *DB) GetUserTunnelByUserTunnel(userID, tunnelID int64) (*UserTunnel, error) {
 	ut := &UserTunnel{}
-	err := d.QueryRow(`SELECT id,user_id,tunnel_id,num,flow_gb,in_flow,out_flow,exp_time,status,'' FROM user_tunnel WHERE user_id=? AND tunnel_id=?`, userID, tunnelID).
+	err := d.QueryRow(`SELECT id,user_id,tunnel_id,num,flow_gb,in_flow,out_flow,COALESCE(exp_time,0),status,'' FROM user_tunnel WHERE user_id=? AND tunnel_id=?`, userID, tunnelID).
 		Scan(&ut.ID, &ut.UserID, &ut.TunnelID, &ut.Num, &ut.FlowGB, &ut.InFlow, &ut.OutFlow, &ut.ExpTime, &ut.Status, &ut.TunnelName)
 	if err != nil {
 		return nil, err
@@ -383,7 +383,7 @@ func (d *DB) GetUserTunnelByUserTunnel(userID, tunnelID int64) (*UserTunnel, err
 
 func (d *DB) GetUserTunnel(id int64) (*UserTunnel, error) {
 	ut := &UserTunnel{}
-	err := d.QueryRow(`SELECT id,user_id,tunnel_id,num,flow_gb,in_flow,out_flow,exp_time,status,'' FROM user_tunnel WHERE id=?`, id).
+	err := d.QueryRow(`SELECT id,user_id,tunnel_id,num,flow_gb,in_flow,out_flow,COALESCE(exp_time,0),status,'' FROM user_tunnel WHERE id=?`, id).
 		Scan(&ut.ID, &ut.UserID, &ut.TunnelID, &ut.Num, &ut.FlowGB, &ut.InFlow, &ut.OutFlow, &ut.ExpTime, &ut.Status, &ut.TunnelName)
 	if err != nil {
 		return nil, err

@@ -63,7 +63,7 @@ func main() {
 			p = "admin"
 		}
 		sum := md5.Sum([]byte(p))
-		db.Exec(`INSERT INTO user(username,pwd_hash,role,flow_gb,num,status,created_at) VALUES(?,?,0,0,0,1,?)`,
+		db.Exec(`INSERT INTO user(username,pwd_hash,role,exp_time,flow_gb,in_flow,out_flow,flow_reset_time,num,status,created_at) VALUES(?,?,0,0,0,0,0,0,0,1,?)`,
 			u, hex.EncodeToString(sum[:]), store.Now())
 		log.Printf("已创建管理员 %s / %s（请妥善保管，登录后可修改）", u, p)
 	}
