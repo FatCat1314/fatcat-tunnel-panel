@@ -234,6 +234,7 @@ function fmtBytes(b){
 }
 function fmtRate(bps){ return fmtBytes(bps)+'/s'; }
 function esc(s){ const d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
+function fmtDate(ts){ if(!ts||ts<=0) return ''; const d=new Date(ts); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function fmtTime(ms){ if(!ms) return '-'; const d=new Date(ms); return d.toLocaleString('zh-CN',{hour12:false}); }
 
 /* ---- 主题切换（白天/黑夜，记忆选择） ---- */
@@ -660,7 +661,7 @@ function userModal(u){
       <div><label>流量配额 GB（0=无限）</label><input id="u_flow" type="number" value="${u.flow_gb||0}"></div>
       <div><label>转发数配额（0=无限）</label><input id="u_num" type="number" value="${u.num||0}"></div>
     </div>
-    <label>到期时间（留空=永久）</label><input id="u_exp" type="date">
+    <label>到期时间（留空=永久）</label><input id="u_exp" type="date" value="${fmtDate(u.exp_time)}">
     <label>状态</label><select id="u_status"><option value="1"${u.status===1?' selected':''}>正常</option><option value="0"${u.status===0?' selected':''}>禁用</option></select>
     <div style="margin-top:14px;display:flex;gap:10px"><button id="u_save">保存</button><button class="ghost" onclick="closeModal()">取消</button></div>
   `, ()=>{
@@ -674,7 +675,8 @@ function userModal(u){
           status: Number(document.getElementById('u_status').value),
         };
         if (pwd) body.password = pwd;
-        if (expStr) body.exp_time = new Date(expStr+'T23:59:59+08:00').getTime();
+        // 留空 = 清除到期时间（永久）；始终发送，否则后端视为“不更新”，旧到期时间清不掉
+        body.exp_time = expStr ? new Date(expStr+'T23:59:59+08:00').getTime() : 0;
         if (u.id) await api.put('/api/users/'+u.id, body);
         else await api.post('/api/users', {...body, username: document.getElementById('u_name').value.trim(), role: Number(document.getElementById('u_role').value)});
         toast('保存成功'); closeModal(); render();
@@ -693,7 +695,7 @@ function utModal(ut){
       <div><label>转发数配额（0=无限）</label><input id="ut_num" type="number" value="${ut.num||0}"></div>
       <div><label>流量配额 GB（0=无限）</label><input id="ut_flow" type="number" value="${ut.flow_gb||0}"></div>
     </div>
-    <label>到期时间（留空=永久）</label><input id="ut_exp" type="date">
+    <label>到期时间（留空=永久）</label><input id="ut_exp" type="date" value="${fmtDate(ut.exp_time)}">
     <div style="margin-top:14px;display:flex;gap:10px"><button id="ut_save">保存</button><button class="ghost" onclick="closeModal()">取消</button></div>
   `, ()=>{
     document.getElementById('ut_save').onclick = async ()=>{
