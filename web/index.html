@@ -607,7 +607,7 @@ async function pageUsers(host){
     <div class="toolbar"><button onclick="render()">刷新</button><button class="grad" onclick="userModal()">新增用户</button><button class="ghost" onclick="utModal()">隧道授权</button></div>
     <div class="table-card"><table><thead><tr><th>ID</th><th>用户名</th><th>角色</th><th>已用</th><th>配额</th><th>转发数配额</th><th>到期</th><th>状态</th><th>操作</th></tr></thead><tbody id="ubody"></tbody></table></div>
     <h3 class="sub-h">用户-隧道授权</h3>
-    <div class="table-card"><table><thead><tr><th>ID</th><th>用户</th><th>隧道</th><th>转发配额</th><th>流量配额</th><th>已用</th><th>状态</th><th>操作</th></tr></thead><tbody id="utbody"></tbody></table></div>`;
+    <div class="table-card"><table><thead><tr><th>ID</th><th>用户</th><th>隧道</th><th>转发配额</th><th>流量配额</th><th>已用</th><th>到期</th><th>状态</th><th>操作</th></tr></thead><tbody id="utbody"></tbody></table></div>`;
   const ub = document.getElementById('ubody');
   us.forEach(u=>{
     const used = u.in_flow + u.out_flow;
@@ -630,6 +630,7 @@ async function pageUsers(host){
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${ut.id}</td><td>${esc(userName(us,ut.user_id))}</td><td>${esc(ut.tunnel_name)}</td>
       <td>${ut.num||'无限'}</td><td>${ut.flow_gb? ut.flow_gb+' GB':'无限'}</td><td>${fmtBytes(used)}</td>
+      <td>${ut.exp_time? new Date(ut.exp_time).toLocaleDateString('zh-CN') : '<span class="tag blue">永久</span>'}</td>
       <td><span class="tag ${ut.status===1?'on':'off'}">${ut.status===1?'正常':'禁用'}</span></td>
       <td><div class="actions">
         <button class="sm ghost" onclick="utModal(${JSON.stringify(ut).replace(/"/g,'&quot;')})">编辑</button>
